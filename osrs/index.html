@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdilEmmera: the plan</title>
+<style>
+  :root { --bg:#fafaf7; --fg:#1a1a1a; --muted:#6b6b66; --line:#e0e0d8; --card:#fff;
+          --done:#2c5f2d; --done-bg:#e6efe3; --ready:#b5651d; --ready-bg:#fff4e8; --later:#9a9a92; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px 24px; background:var(--bg); color:var(--fg);
+         font:14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:12px; }
+  h1 { font-size:20px; margin:0; }
+  .key { display:flex; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:12px; align-items:center; }
+  .key i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  .key .k-done { background:var(--done); } .key .k-ready { background:var(--ready); } .key .k-later { background:var(--later); }
+  .key svg { vertical-align:middle; margin-right:4px; }
+  .wrap { position:relative; overflow-x:auto; }
+  .grid { position:relative; display:grid; grid-template-columns:84px repeat(10, minmax(110px, 1fr));
+           min-width:calc(84px + 10 * 110px); }
+  .corner, .lane { position:sticky; left:0; z-index:3; background:var(--bg); }
+  .ph { padding:4px 6px 8px; border-bottom:1px solid var(--line); font-size:12px; }
+  .ph b { display:block; font-size:13px; }
+  .ph span { color:var(--muted); }
+  .ph.now b { color:var(--ready); }
+  .lane { padding:8px 8px 8px 0; font-weight:600; font-size:12px; color:var(--muted); border-bottom:1px solid var(--line); }
+  .cell { padding:6px; display:flex; flex-direction:column; gap:6px; border-bottom:1px solid var(--line);
+           border-left:1px dashed var(--line); position:relative; z-index:2; }
+  .cell.now { background:rgba(181,101,29,.05); }
+  .node { font:inherit; font-size:12px; text-align:left; padding:4px 6px; border-radius:4px; cursor:pointer;
+           background:var(--card); border:1px solid var(--line); color:var(--fg); }
+  .node.done { background:var(--done-bg); border-color:var(--done); color:var(--done); }
+  .node.done::before { content:"✓ "; }
+  .node.ready { background:var(--ready-bg); border-color:var(--ready); border-width:2px; padding:3px 5px; }
+  .node.later { color:var(--muted); }
+  .node.sel { outline:3px solid #1a1a1a; outline-offset:1px; }
+  .dim .node:not(.on) { opacity:.28; }
+  svg.arrows { position:absolute; left:0; top:0; pointer-events:none; z-index:1; }
+  svg.arrows path { fill:none; stroke:#c9c9c0; stroke-width:1; }
+  svg.arrows path.soft { stroke-dasharray:4 3; display:none; }
+  .dim svg.arrows path.soft.on { display:inline; }
+  svg.arrows path.on { stroke:#1a1a1a; stroke-width:2; }
+  .dim svg.arrows path:not(.on) { opacity:.15; }
+  #detail { margin-top:12px; max-width:720px; min-height:64px; }
+  #detail h2 { font-size:16px; margin:0 0 4px; }
+  #detail .where { color:var(--muted); font-size:12px; }
+  #detail p { margin:6px 0; }
+  #detail ul { margin:4px 0; padding-left:18px; }
+  #detail li.done { color:var(--done); } #detail li.ready { color:var(--ready); } #detail li.later { color:var(--muted); }
+  .pill { display:inline-block; font-size:11px; padding:0 6px; border-radius:8px; color:#fff; margin-left:6px; vertical-align:2px; }
+  .pill.done { background:var(--done); } .pill.ready { background:var(--ready); } .pill.later { background:var(--later); }
+  footer { margin-top:24px; padding-top:8px; border-top:1px solid var(--line); color:var(--muted); font-size:12px;
+            display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  footer a { color:var(--done); }
+  .tag { border:1px solid var(--line); padding:0 6px; border-radius:3px; }
+  @media (max-width:600px) { body { padding:12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>AdilEmmera: the plan</h1>
+  <div class="key">
+    <span><i class="k-done"></i>done 2</span>
+    <span><i class="k-ready"></i>ready 12</span>
+    <span><i class="k-later"></i>later 51</span>
+    <span><svg width="22" height="8"><path d="M1 4H21" stroke="#888" stroke-width="1.5"/></svg>needs</span>
+    <span><svg width="22" height="8"><path d="M1 4H21" stroke="#888" stroke-width="1.5" stroke-dasharray="4 3"/></svg>helps</span>
+  </div>
+</header>
+<div class="wrap" id="wrap">
+  <div class="grid" id="grid">
+    <div class="corner"></div><div class="ph now"><b>Next session</b><span>rows 9-21</span></div><div class="ph"><b>Lamps &amp; Herblore</b><span>rows 22-31</span></div><div class="ph"><b>Checkpoint</b><span>rows 32-45</span></div><div class="ph"><b>Morytania</b><span>rows 46-63</span></div><div class="ph"><b>Fairy rings</b><span>~118 QP</span></div><div class="ph"><b>Early game end</b><span>~161 QP</span></div><div class="ph"><b>Early mid-game</b><span>~209 QP</span></div><div class="ph"><b>Mid-game</b><span>~276 QP</span></div><div class="ph"><b>Barrows gloves</b><span>~290 QP</span></div><div class="ph"><b>Late game</b><span>~350 QP</span></div><div class="lane" style="grid-row:2">Quests</div><div class="cell now" style="grid-row:2;grid-column:2"><button class="node ready" id="n-quick" data-id="quick">Quick quests</button><button class="node ready" id="n-daddy" data-id="daddy">Daddy&#x27;s Home</button><button class="node ready" id="n-waterfall" data-id="waterfall">Waterfall</button><button class="node later" id="n-tgv" data-id="tgv">Tree Gnome Village</button><button class="node ready" id="n-witchhouse" data-id="witchhouse">Witch&#x27;s House</button></div><div class="cell" style="grid-row:2;grid-column:3"><button class="node ready" id="n-prayerlamps" data-id="prayerlamps">Demon Slayer, BKF</button><button class="node ready" id="n-ksword" data-id="ksword">The Knight&#x27;s Sword</button><button class="node later" id="n-tourist" data-id="tourist">The Tourist Trap</button><button class="node ready" id="n-druidic" data-id="druidic">Druidic Ritual</button></div><div class="cell" style="grid-row:2;grid-column:4"><button class="node later" id="n-fightgrail" data-id="fightgrail">Fight Arena, Holy Grail</button><button class="node later" id="n-towerlife" data-id="towerlife">Tower of Life</button><button class="node later" id="n-grandtree" data-id="grandtree">The Grand Tree</button></div><div class="cell" style="grid-row:2;grid-column:5"><button class="node later" id="n-pip" data-id="pip">Priest in Peril, Nature Spirit</button><button class="node later" id="n-ghosts" data-id="ghosts">Ghosts Ahoy</button><button class="node later" id="n-seaslug" data-id="seaslug">Sea Slug</button></div><div class="cell" style="grid-row:2;grid-column:6"><button class="node later" id="n-lostcity" data-id="lostcity">Lost City</button><button class="node later" id="n-fairytale" data-id="fairytale">Fairytale I</button></div><div class="cell" style="grid-row:2;grid-column:7"><button class="node later" id="n-digsite" data-id="digsite">Dig Site, Bone Voyage</button><button class="node later" id="n-animag" data-id="animag">Animal Magnetism</button></div><div class="cell" style="grid-row:2;grid-column:8"><button class="node later" id="n-regicide" data-id="regicide">Regicide</button><button class="node later" id="n-ds1" data-id="ds1">Dragon Slayer I</button><button class="node later" id="n-fremisles" data-id="fremisles">Fremennik Isles</button></div><div class="cell" style="grid-row:2;grid-column:9"><button class="node later" id="n-heroes" data-id="heroes">Heroes&#x27; Quest</button><button class="node later" id="n-mm1" data-id="mm1">Monkey Madness I</button><button class="node later" id="n-dt1" data-id="dt1">Desert Treasure I</button></div><div class="cell" style="grid-row:2;grid-column:10"><button class="node later" id="n-rfd" data-id="rfd">Recipe for Disaster</button><button class="node later" id="n-kingsransom" data-id="kingsransom">King&#x27;s Ransom</button></div><div class="cell" style="grid-row:2;grid-column:11"><button class="node later" id="n-lategame" data-id="lategame">DS2, Song of the Elves, DT2</button></div><div class="lane" style="grid-row:3">Training</div><div class="cell now" style="grid-row:3;grid-column:2"></div><div class="cell" style="grid-row:3;grid-column:3"><button class="node ready" id="n-fletch10" data-id="fletch10">Fletching 10</button></div><div class="cell" style="grid-row:3;grid-column:4"><button class="node later" id="n-con10" data-id="con10">Construction 10</button></div><div class="cell" style="grid-row:3;grid-column:5"><button class="node later" id="n-fm30" data-id="fm30">Firemaking 30</button></div><div class="cell" style="grid-row:3;grid-column:6"><button class="node later" id="n-wc36" data-id="wc36">Woodcutting 36</button><button class="node later" id="n-agi40" data-id="agi40">Agility 40</button></div><div class="cell" style="grid-row:3;grid-column:7"><button class="node later" id="n-prayer43" data-id="prayer43">Prayer 43</button></div><div class="cell" style="grid-row:3;grid-column:8"><button class="node later" id="n-agi56" data-id="agi56">Agility 56</button></div><div class="cell" style="grid-row:3;grid-column:9"></div><div class="cell" style="grid-row:3;grid-column:10"><button class="node later" id="n-def65" data-id="def65">Defence 65</button></div><div class="cell" style="grid-row:3;grid-column:11"></div><div class="lane" style="grid-row:4">Combat &amp; gear</div><div class="cell now" style="grid-row:4;grid-column:2"></div><div class="cell" style="grid-row:4;grid-column:3"></div><div class="cell" style="grid-row:4;grid-column:4"><button class="node later" id="n-checkpoint" data-id="checkpoint">Str 40, Def 30</button><button class="node later" id="n-slayer" data-id="slayer">Start Slayer</button></div><div class="cell" style="grid-row:4;grid-column:5"></div><div class="cell" style="grid-row:4;grid-column:6"></div><div class="cell" style="grid-row:4;grid-column:7"><button class="node later" id="n-rune" data-id="rune">Rune armour (Def 40)</button></div><div class="cell" style="grid-row:4;grid-column:8"><button class="node later" id="n-runebody" data-id="runebody">Rune platebody</button></div><div class="cell" style="grid-row:4;grid-column:9"><button class="node later" id="n-dscim" data-id="dscim">Dragon scimitar</button></div><div class="cell" style="grid-row:4;grid-column:10"><button class="node later" id="n-bgloves" data-id="bgloves">Barrows gloves</button></div><div class="cell" style="grid-row:4;grid-column:11"><button class="node later" id="n-piety" data-id="piety">Piety</button></div><div class="lane" style="grid-row:5">Money</div><div class="cell now" style="grid-row:5;grid-column:2"><button class="node done" id="n-surplus" data-id="surplus">Sell the surplus</button><button class="node ready" id="n-flax" data-id="flax">Spin flax</button></div><div class="cell" style="grid-row:5;grid-column:3"><button class="node ready" id="n-dhide" data-id="dhide">Tan green d&#x27;hide</button></div><div class="cell" style="grid-row:5;grid-column:4"></div><div class="cell" style="grid-row:5;grid-column:5"></div><div class="cell" style="grid-row:5;grid-column:6"></div><div class="cell" style="grid-row:5;grid-column:7"><button class="node later" id="n-birdhouse" data-id="birdhouse">Birdhouse runs</button></div><div class="cell" style="grid-row:5;grid-column:8"><button class="node later" id="n-herbruns" data-id="herbruns">Herb runs (ranarr)</button></div><div class="cell" style="grid-row:5;grid-column:9"></div><div class="cell" style="grid-row:5;grid-column:10"></div><div class="cell" style="grid-row:5;grid-column:11"></div><div class="lane" style="grid-row:6">Getting around</div><div class="cell now" style="grid-row:6;grid-column:2"><button class="node done" id="n-kit-travel" data-id="kit-travel">Games necklace, dueling ring</button><button class="node later" id="n-spirittrees" data-id="spirittrees">Spirit trees</button></div><div class="cell" style="grid-row:6;grid-column:3"><button class="node ready" id="n-varrocktele" data-id="varrocktele">Varrock Teleport</button></div><div class="cell" style="grid-row:6;grid-column:4"><button class="node later" id="n-gliders" data-id="gliders">Gnome gliders</button></div><div class="cell" style="grid-row:6;grid-column:5"><button class="node later" id="n-ardycloak" data-id="ardycloak">Ardougne cloak</button><button class="node later" id="n-ecto" data-id="ecto">Ectophial</button></div><div class="cell" style="grid-row:6;grid-column:6"><button class="node later" id="n-fairyrings" data-id="fairyrings">Fairy rings</button></div><div class="cell" style="grid-row:6;grid-column:7"><button class="node later" id="n-graceful" data-id="graceful">Graceful</button></div><div class="cell" style="grid-row:6;grid-column:8"><button class="node later" id="n-quetzal" data-id="quetzal">Quetzal network</button></div><div class="cell" style="grid-row:6;grid-column:9"><button class="node later" id="n-glory" data-id="glory">Glory recharging</button></div><div class="cell" style="grid-row:6;grid-column:10"></div><div class="cell" style="grid-row:6;grid-column:11"></div><div class="lane" style="grid-row:7">Detours</div><div class="cell now" style="grid-row:7;grid-column:2"><button class="node ready" id="n-stronghold" data-id="stronghold">Stronghold floors 2-3</button></div><div class="cell" style="grid-row:7;grid-column:3"></div><div class="cell" style="grid-row:7;grid-column:4"><button class="node later" id="n-gemcrab" data-id="gemcrab">Gemstone Crab</button><button class="node later" id="n-nmz" data-id="nmz">Nightmare Zone</button></div><div class="cell" style="grid-row:7;grid-column:5"></div><div class="cell" style="grid-row:7;grid-column:6"><button class="node later" id="n-wildydiary" data-id="wildydiary">Easy Wilderness diary</button></div><div class="cell" style="grid-row:7;grid-column:7"><button class="node later" id="n-chaosaltar" data-id="chaosaltar">Chaos Temple altar</button><button class="node later" id="n-torso" data-id="torso">Fighter torso</button></div><div class="cell" style="grid-row:7;grid-column:8"></div><div class="cell" style="grid-row:7;grid-column:9"></div><div class="cell" style="grid-row:7;grid-column:10"></div><div class="cell" style="grid-row:7;grid-column:11"><button class="node later" id="n-firecape" data-id="firecape">Fire cape</button></div>
+    <svg class="arrows" id="arrows"></svg>
+  </div>
+</div>
+<div id="detail"></div>
+<footer>
+  <div>Generated by osrs-status from the export of 2026-12-08 02:14 · updated by hand, not live</div>
+  <div><a href="../">Game references</a></div>
+</footer>
+<script>
+const D = {"quick": {"label": "Quick quests", "lane": "Quests", "phase": "Next session", "state": "ready", "note": "Witch's Potion, Gertrude's Cat (start raising the kitten), Children of the Sun (opens Varlamore) and Dwarf Cannon.", "needs": [], "helps": []}, "daddy": {"label": "Daddy's Home", "lane": "Quests", "phase": "Next session", "state": "ready", "note": "A free house in Rimmington, so there's no need to buy one.", "needs": [], "helps": []}, "waterfall": {"label": "Waterfall", "lane": "Quests", "phase": "Next session", "state": "ready", "note": "Attack 20 \u2192 ~32, Strength 11 \u2192 ~31 in about an hour. Glarial's Tomb bans weapons and armour; block the moss guardians by attacking a skeleton or zombie. Still needs a rope.", "needs": ["kit-travel"], "helps": []}, "tgv": {"label": "Tree Gnome Village", "lane": "Quests", "phase": "Next session", "state": "later", "note": "11,450 Attack XP. Start it partway through Waterfall (King Bolren). The level 112 warlord can be safespotted.", "needs": ["waterfall"], "helps": []}, "witchhouse": {"label": "Witch's House", "lane": "Quests", "phase": "Next session", "state": "ready", "note": "6,325 Hitpoints XP. Easier with Waterfall's melee; the last two forms can be safespotted.", "needs": [], "helps": ["waterfall"]}, "prayerlamps": {"label": "Demon Slayer, BKF", "lane": "Quests", "phase": "Lamps & Herblore", "state": "ready", "note": "Put all four lamps on Prayer, as the Optimal quest guide does.", "needs": [], "helps": []}, "ksword": {"label": "The Knight's Sword", "lane": "Quests", "phase": "Lamps & Herblore", "state": "ready", "note": "12,725 Smithing XP: Smithing 12 \u2192 ~29 without a bar. Needs Mining 10 (you have it).", "needs": [], "helps": []}, "tourist": {"label": "The Tourist Trap", "lane": "Quests", "phase": "Lamps & Herblore", "state": "later", "note": "Both rewards on Agility (9,300 XP). Needs Fletching 10 and Smithing 20.", "needs": ["fletch10", "ksword"], "helps": []}, "druidic": {"label": "Druidic Ritual", "lane": "Quests", "phase": "Lamps & Herblore", "state": "ready", "note": "Unlocks Herblore. Bring raw bear, rat, beef and chicken.", "needs": [], "helps": []}, "fightgrail": {"label": "Fight Arena, Holy Grail", "lane": "Quests", "phase": "Checkpoint", "state": "later", "note": "Big Attack, Defence and Prayer lumps, but both recommend combat 50; the checkpoint covers the gap.", "needs": ["checkpoint"], "helps": []}, "towerlife": {"label": "Tower of Life", "lane": "Quests", "phase": "Checkpoint", "state": "later", "note": "Needs Construction 10; Daddy's Home leaves you just short.", "needs": ["con10", "daddy"], "helps": []}, "grandtree": {"label": "The Grand Tree", "lane": "Quests", "phase": "Checkpoint", "state": "later", "note": "18,400 Attack XP, gnome gliders, and (with the earlier quest bosses) the Nightmare Zone. Needs Agility 25 (The Tourist Trap covers it).", "needs": ["tgv"], "helps": ["fightgrail", "witchhouse"]}, "pip": {"label": "Priest in Peril, Nature Spirit", "lane": "Quests", "phase": "Morytania", "state": "later", "note": "Opens Morytania. Nature Spirit gives 3,000 Crafting toward Lost City.", "needs": [], "helps": []}, "ghosts": {"label": "Ghosts Ahoy", "lane": "Quests", "phase": "Morytania", "state": "later", "note": "Needs Agility 25 and Cooking 20. Gives the ectophial.", "needs": ["pip"], "helps": []}, "seaslug": {"label": "Sea Slug", "lane": "Quests", "phase": "Morytania", "state": "later", "note": "Needs Firemaking 30.", "needs": ["fm30"], "helps": []}, "lostcity": {"label": "Lost City", "lane": "Quests", "phase": "Fairy rings", "state": "later", "note": "Dramen staff. Needs Crafting 31 (quests supply it) and Woodcutting 36 (trained). Tree spirit can be safespotted.", "needs": ["wc36"], "helps": ["pip"]}, "fairytale": {"label": "Fairytale I", "lane": "Quests", "phase": "Fairy rings", "state": "later", "note": "Tanglefoot (level 111) can be flinched. Then start Fairytale II for the rings.", "needs": ["lostcity", "pip"], "helps": []}, "digsite": {"label": "Dig Site, Bone Voyage", "lane": "Quests", "phase": "Early game end", "state": "later", "note": "Thieving 25, Agility 10 and Herblore 10 all come from earlier quests in this order. Bone Voyage also needs 100 Kudos.", "needs": ["druidic"], "helps": []}, "animag": {"label": "Animal Magnetism", "lane": "Quests", "phase": "Early game end", "state": "later", "note": "Ava's device: an arrow-saving cape for Ranged.", "needs": ["ghosts"], "helps": []}, "regicide": {"label": "Regicide", "lane": "Quests", "phase": "Early mid-game", "state": "later", "note": "The first real wall: Agility 56.", "needs": ["agi56"], "helps": []}, "ds1": {"label": "Dragon Slayer I", "lane": "Quests", "phase": "Early mid-game", "state": "later", "note": "Row 124 in the guide, but its only gate is 32 quest points: move it earlier at no cost if you want the rune platebody sooner.", "needs": [], "helps": []}, "fremisles": {"label": "Fremennik Isles", "lane": "Quests", "phase": "Early mid-game", "state": "later", "note": "Wearing the Helm of Neitiznot (Defence 55).", "needs": [], "helps": []}, "heroes": {"label": "Heroes' Quest", "lane": "Quests", "phase": "Mid-game", "state": "later", "note": "Needs Cooking, Fishing and Mining 53/53/50 here. Opens glory recharging.", "needs": [], "helps": []}, "mm1": {"label": "Monkey Madness I", "lane": "Quests", "phase": "Mid-game", "state": "later", "note": "Opens the dragon scimitar shop on Ape Atoll.", "needs": ["grandtree"], "helps": []}, "dt1": {"label": "Desert Treasure I", "lane": "Quests", "phase": "Mid-game", "state": "later", "note": "Ancient Magicks. Needs Magic 50 and Firemaking 50 by this point.", "needs": [], "helps": []}, "rfd": {"label": "Recipe for Disaster", "lane": "Quests", "phase": "Barrows gloves", "state": "later", "note": "The whole chain; the finale gives Barrows gloves. Row 209, ~286 QP.", "needs": ["heroes", "mm1", "dt1"], "helps": []}, "kingsransom": {"label": "King's Ransom", "lane": "Quests", "phase": "Barrows gloves", "state": "later", "note": "Opens the Knight Waves, the route to Piety.", "needs": ["def65", "fightgrail"], "helps": []}, "lategame": {"label": "DS2, Song of the Elves, DT2", "lane": "Quests", "phase": "Late game", "state": "later", "note": "The late-game quests; many skills in the 60s and 70s. The quest cape is the end of the guide.", "needs": ["rfd", "kingsransom"], "helps": []}, "fletch10": {"label": "Fletching 10", "lane": "Training", "phase": "Lamps & Herblore", "state": "ready", "note": "A few minutes of arrow shafts.", "needs": [], "helps": []}, "con10": {"label": "Construction 10", "lane": "Training", "phase": "Checkpoint", "state": "later", "note": "About 200 XP after Daddy's Home: a couple of builds.", "needs": ["daddy"], "helps": []}, "fm30": {"label": "Firemaking 30", "lane": "Training", "phase": "Morytania", "state": "later", "note": "About 8,000 XP after the quests: oaks, then willows.", "needs": [], "helps": []}, "wc36": {"label": "Woodcutting 36", "lane": "Training", "phase": "Fairy rings", "state": "later", "note": "The one real block before Lost City: ~17,000 XP after the quests. AFK, phone-friendly.", "needs": [], "helps": []}, "agi40": {"label": "Agility 40", "lane": "Training", "phase": "Fairy rings", "state": "later", "note": "The quests leave you in the mid-30s; Canifis rooftop from 40.", "needs": [], "helps": ["tourist", "grandtree"]}, "prayer43": {"label": "Prayer 43", "lane": "Training", "phase": "Early game end", "state": "later", "note": "Protect from Melee: the biggest single upgrade for Slayer and bosses. Cheapest via the Chaos Temple altar.", "needs": [], "helps": ["chaosaltar"]}, "agi56": {"label": "Agility 56", "lane": "Training", "phase": "Early mid-game", "state": "later", "note": "For Regicide: most of the ~285,000 XP of training by this point.", "needs": ["agi40"], "helps": ["graceful"]}, "def65": {"label": "Defence 65", "lane": "Training", "phase": "Barrows gloves", "state": "later", "note": "For King's Ransom.", "needs": [], "helps": []}, "checkpoint": {"label": "Str 40, Def 30", "lane": "Combat & gear", "phase": "Checkpoint", "state": "later", "note": "Our checkpoint before Fight Arena and Holy Grail. Train it on Slayer tasks or crabs.", "needs": [], "helps": ["waterfall"]}, "slayer": {"label": "Start Slayer", "lane": "Combat & gear", "phase": "Checkpoint", "state": "later", "note": "Turael or Spria now, Vannaka at combat 40. Combat on task banks Slayer XP.", "needs": [], "helps": ["checkpoint"]}, "rune": {"label": "Rune armour (Def 40)", "lane": "Combat & gear", "phase": "Early game end", "state": "later", "note": "Helm, legs and kiteshield at Defence 40; the platebody waits for Dragon Slayer I.", "needs": [], "helps": ["fightgrail"]}, "runebody": {"label": "Rune platebody", "lane": "Combat & gear", "phase": "Early mid-game", "state": "later", "note": "The moment from 2007. Take a screenshot.", "needs": ["ds1", "rune"], "helps": []}, "dscim": {"label": "Dragon scimitar", "lane": "Combat & gear", "phase": "Mid-game", "state": "later", "note": "Attack 60. The next big weapon jump after rune.", "needs": ["mm1"], "helps": []}, "bgloves": {"label": "Barrows gloves", "lane": "Combat & gear", "phase": "Barrows gloves", "state": "later", "note": "The classic mid-game finish line (Return Guide \u00a78).", "needs": ["rfd"], "helps": []}, "piety": {"label": "Piety", "lane": "Combat & gear", "phase": "Late game", "state": "later", "note": "Prayer 70 and Defence 70 plus the Knight Waves: the best melee prayer for a long time.", "needs": ["kingsransom", "prayer43"], "helps": []}, "surplus": {"label": "Sell the surplus", "lane": "Money", "phase": "Next session", "state": "done", "note": "Hard leather, uncut diamonds, spare staves.", "needs": [], "helps": []}, "flax": {"label": "Spin flax", "lane": "Money", "phase": "Next session", "state": "ready", "note": "Bow strings: ~115 coins profit each, plus Crafting XP.", "needs": [], "helps": []}, "dhide": {"label": "Tan green d'hide", "lane": "Money", "phase": "Lamps & Herblore", "state": "ready", "note": "Once you have ~50,000 coins: ~300 profit a hide, scaling with your cash.", "needs": [], "helps": ["flax"]}, "birdhouse": {"label": "Birdhouse runs", "lane": "Money", "phase": "Early game end", "state": "later", "note": "Fossil Island after Bone Voyage; Hunter 5. About 1.5 minutes every 50.", "needs": ["digsite"], "helps": []}, "herbruns": {"label": "Herb runs (ranarr)", "lane": "Money", "phase": "Early mid-game", "state": "later", "note": "Farming 32; fairy rings make the route short. Feeds prayer potions too.", "needs": ["fairytale"], "helps": []}, "kit-travel": {"label": "Games necklace, dueling ring", "lane": "Getting around", "phase": "Next session", "state": "done", "note": "Bought: covers every Waterfall trip.", "needs": [], "helps": []}, "spirittrees": {"label": "Spirit trees", "lane": "Getting around", "phase": "Next session", "state": "later", "note": "From Tree Gnome Village.", "needs": ["tgv"], "helps": []}, "varrocktele": {"label": "Varrock Teleport", "lane": "Getting around", "phase": "Lamps & Herblore", "state": "ready", "note": "Magic 25.", "needs": [], "helps": []}, "gliders": {"label": "Gnome gliders", "lane": "Getting around", "phase": "Checkpoint", "state": "later", "note": "From The Grand Tree.", "needs": ["grandtree"], "helps": []}, "ardycloak": {"label": "Ardougne cloak", "lane": "Getting around", "phase": "Morytania", "state": "later", "note": "The easy Ardougne diary: unlimited monastery teleports.", "needs": [], "helps": []}, "ecto": {"label": "Ectophial", "lane": "Getting around", "phase": "Morytania", "state": "later", "note": "Unlimited teleport to the Ectofuntus.", "needs": ["ghosts"], "helps": []}, "fairyrings": {"label": "Fairy rings", "lane": "Getting around", "phase": "Fairy rings", "state": "later", "note": "Most of the walking goes away. Needs a dramen staff in hand.", "needs": ["fairytale"], "helps": []}, "graceful": {"label": "Graceful", "lane": "Getting around", "phase": "Early game end", "state": "later", "note": "260 marks of grace on the Canifis rooftop: +30% energy restore, -25 kg.", "needs": ["agi40", "pip"], "helps": []}, "quetzal": {"label": "Quetzal network", "lane": "Getting around", "phase": "Early mid-game", "state": "later", "note": "Twilight's Promise after Children of the Sun (combat 40 recommended).", "needs": ["quick"], "helps": []}, "glory": {"label": "Glory recharging", "lane": "Getting around", "phase": "Mid-game", "state": "later", "note": "Fountain of Heroes after Heroes' Quest.", "needs": ["heroes"], "helps": []}, "stronghold": {"label": "Stronghold floors 2-3", "lane": "Detours", "phase": "Next session", "state": "ready", "note": "3,000 + 5,000 coins. Floor 2 at 20+ Hitpoints, floor 3 at 28+.", "needs": [], "helps": []}, "gemcrab": {"label": "Gemstone Crab", "lane": "Detours", "phase": "Checkpoint", "state": "later", "note": "Varlamore, after Children of the Sun: infinite Hitpoints, low attention. The wiki's melee guide suggests it from 30.", "needs": ["quick"], "helps": []}, "nmz": {"label": "Nightmare Zone", "lane": "Detours", "phase": "Checkpoint", "state": "later", "note": "Opens with five quest bosses; the guide's order gets there at The Grand Tree. AFK combat from about 60.", "needs": ["grandtree"], "helps": []}, "wildydiary": {"label": "Easy Wilderness diary", "lane": "Detours", "phase": "Fairy rings", "state": "later", "note": "Magic 21, Mining 15, Agility 15. Wilderness sword and a lamp. PK Skull Prevention on (Return Guide \u00a77a).", "needs": [], "helps": []}, "chaosaltar": {"label": "Chaos Temple altar", "lane": "Detours", "phase": "Early game end", "state": "later", "note": "Wilderness 38: double Prayer XP per bone. One inventory of bones per trip, nothing else.", "needs": [], "helps": []}, "torso": {"label": "Fighter torso", "lane": "Detours", "phase": "Early game end", "state": "later", "note": "Barbarian Assault (strangers matched automatically). Defence 40 to wear.", "needs": ["rune"], "helps": []}, "firecape": {"label": "Fire cape", "lane": "Detours", "phase": "Late game", "state": "later", "note": "The Fight Caves: a solo test of patience; ranged is the usual setup.", "needs": [], "helps": ["piety"]}};
+const grid = document.getElementById('grid'), svg = document.getElementById('arrows');
+const edges = [];
+for (const [id, n] of Object.entries(D)) {
+  for (const d of n.needs) edges.push([d, id, false]);
+  for (const d of n.helps) edges.push([d, id, true]);
+}
+function box(id) {
+  const el = document.getElementById('n-' + id), g = grid.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { l: r.left - g.left, r: r.right - g.left, t: r.top - g.top, b: r.bottom - g.top, cy: (r.top + r.bottom) / 2 - g.top };
+}
+function draw() {
+  svg.setAttribute('width', grid.scrollWidth); svg.setAttribute('height', grid.scrollHeight);
+  svg.innerHTML = '';
+  for (const [a, b, soft] of edges) {
+    const p = box(a), q = box(b);
+    let d;
+    if (p.r <= q.l) {                      // left to right
+      const mx = (p.r + q.l) / 2;
+      d = `M${p.r} ${p.cy} C${mx} ${p.cy} ${mx} ${q.cy} ${q.l} ${q.cy}`;
+    } else {                              // same column or backwards: loop out to the right
+      const x = Math.max(p.r, q.r) + 14;
+      d = `M${p.r} ${p.cy} C${x} ${p.cy} ${x} ${q.cy} ${q.r} ${q.cy}`;
+    }
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d); path.dataset.a = a; path.dataset.b = b;
+    if (soft) path.classList.add('soft');
+    svg.appendChild(path);
+  }
+}
+function walk(start, dir) {                // all ancestors (dir 'up') or descendants ('down')
+  const seen = new Set([start]), stack = [start];
+  while (stack.length) {
+    const id = stack.pop();
+    for (const [a, b] of edges) {
+      const nxt = dir === 'up' ? (b === id ? a : null) : (a === id ? b : null);
+      if (nxt && !seen.has(nxt)) { seen.add(nxt); stack.push(nxt); }
+    }
+  }
+  return seen;
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function li(id) { return `<li class="${D[id].state}">${esc(D[id].label)}</li>`; }
+function select(id) {
+  const wrap = document.getElementById('wrap');
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('on', 'sel'));
+  svg.querySelectorAll('path').forEach(p => p.classList.remove('on'));
+  if (!id) { wrap.classList.remove('dim'); document.getElementById('detail').innerHTML = ''; return; }
+  const chain = new Set([...walk(id, 'up'), ...walk(id, 'down')]);
+  chain.forEach(c => document.getElementById('n-' + c).classList.add('on'));
+  document.getElementById('n-' + id).classList.add('sel');
+  svg.querySelectorAll('path').forEach(p => { if (chain.has(p.dataset.a) && chain.has(p.dataset.b)) p.classList.add('on'); });
+  wrap.classList.add('dim');
+  const n = D[id], unlocks = edges.filter(e => e[0] === id).map(e => e[1]);
+  const deps = [...n.needs, ...n.helps];
+  document.getElementById('detail').innerHTML =
+    `<h2>${esc(n.label)}<span class="pill ${n.state}">${n.state}</span></h2>` +
+    `<div class="where">${esc(n.lane)} · ${esc(n.phase)}</div><p>${esc(n.note)}</p>` +
+    (deps.length ? `<b>Needs</b><ul>${deps.map(li).join('')}</ul>` : '') +
+    (unlocks.length ? `<b>Leads to</b><ul>${unlocks.map(li).join('')}</ul>` : '');
+}
+let current = null;
+grid.addEventListener('click', ev => {
+  const b = ev.target.closest('.node');
+  current = b && b.dataset.id !== current ? b.dataset.id : null;
+  select(current);
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { current = null; select(null); } });
+let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { draw(); select(current); }, 100); });
+draw();
+</script>
+<script type="application/json" id="artifact-source">
+{
+ "created": "2026-12-09",
+ "artifact_type": "annotated-flowchart",
+ "source_summary": "The OSRS plan as parallel tracks (quests, training, combat and gear, money, travel, detours) with dependencies, regenerated by osrs-status from the RuneLite export.",
+ "assumptions": [
+  "Phases follow the wiki Optimal quest guide as reconciled in the Return Guide on 2026-12-08.",
+  "QP per phase comes from a 2026-12-09 simulation: quest XP plus only the training requirements force.",
+  "Done states come from the Character Export (quests, levels, owned items) and progress.toml (manual items).",
+  "Requirements were checked on the OSRS Wiki between 2026-11-15 and 2026-12-09."
+ ]
+}
+</script>
+</body>
+</html>
